@@ -1,149 +1,150 @@
 """
-Home.py — MindCampus entry point.
-Handles login / registration and shows the main dashboard after login.
+Home.py - Main entry point for MindCampus Streamlit App
+Phase 1: Landing page with Login / Signup
 """
 
 import streamlit as st
+from dotenv import load_dotenv
+from utils.db import initialize_db
+from utils.auth import login_user, register_user, logout_user
+from utils.helpers import validate_email, validate_password
 
-# Load custom CSS
-with open("assets/style.css", encoding="utf-8") as f:
-    st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
-from utils.db   import initialize_db
-from utils.auth import login_user, register_user
-from utils.helpers import show_sidebar_user
+load_dotenv()
 
-# ── Page config (must be first Streamlit call) ────────────────────────────────
+# ── PAGE CONFIG ──────────────────────────────────────────────
 st.set_page_config(
-    page_title  = "MindCampus",
-    page_icon   = "🧠",
-    layout      = "wide",
-    initial_sidebar_state = "expanded",
+    page_title="MindCampus",
+    page_icon="🧠",
+    layout="centered",
+    initial_sidebar_state="expanded"
 )
 
-# ── Load custom CSS ───────────────────────────────────────────────────────────
-def load_css():
-    with open("assets/style.css", encoding="utf-8") as f:
-        st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
+# ── LOAD CSS ─────────────────────────────────────────────────
+with open("assets/style.css", encoding="utf-8") as f:
+    st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
-load_css()
-
-# ── Initialize DB on first run ────────────────────────────────────────────────
+# ── INIT DATABASE ────────────────────────────────────────────
 initialize_db()
 
-# ── Sidebar navigation hint ───────────────────────────────────────────────────
-show_sidebar_user()
+# ── SESSION STATE DEFAULTS ───────────────────────────────────
+if "logged_in" not in st.session_state:
+    st.session_state["logged_in"] = False
+if "user" not in st.session_state:
+    st.session_state["user"] = None
+if "full_name" not in st.session_state:
+    st.session_state["full_name"] = ""
 
-# ══════════════════════════════════════════════════════════════════════════════
-# NOT LOGGED IN → Show Login / Register
-# ══════════════════════════════════════════════════════════════════════════════
-if not st.session_state.get("logged_in"):
+# ── SIDEBAR ──────────────────────────────────────────────────
+with st.sidebar:
+    st.image("https://img.icons8.com/fluency/96/brain.png", width=80)
+    st.title("MindCampus 🧠")
+    st.caption("Your mental health companion for college life.")
+    st.divider()
 
-    col1, col2 = st.columns([1.2, 1], gap="large")
+    if st.session_state["logged_in"]:
+        st.success(f"👋 Welcome, {st.session_state['full_name']}!")
+        st.divider()
+        if st.button("🚪 Logout", use_container_width=True):
+            logout_user()
+            st.rerun()
+    else:
+        st.info("Please log in or sign up to continue.")
+
+# ── MAIN CONTENT ─────────────────────────────────────────────
+if st.session_state["logged_in"]:
+    st.title(f"Hello, {st.session_state['full_name']}! 👋")
+    st.subheader("What would you like to do today?")
+    st.divider()
+
+    col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.markdown("""
-        <div style='padding-top:3rem'>
-            <h1 style='font-size:3rem;font-family:Sora,sans-serif;color:#0f172a;line-height:1.2'>
-                🧠 MindCampus
-            </h1>
-            <p style='font-size:1.2rem;color:#475569;margin-top:0.5rem'>
-                Your personal mental wellness companion for college life.
-            </p>
-            <br>
-            <div style='display:flex;gap:1rem;flex-wrap:wrap'>
-                <div class='card' style='flex:1;min-width:140px'>💬 <b>AI Chat Support</b><br><small>Talk anytime, 24/7</small></div>
-                <div class='card' style='flex:1;min-width:140px'>📊 <b>Mood Tracker</b><br><small>Understand your patterns</small></div>
-            </div>
-            <div style='display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.5rem'>
-                <div class='card' style='flex:1;min-width:140px'>🔥 <b>Burnout Predictor</b><br><small>Catch it before it hits</small></div>
-                <div class='card' style='flex:1;min-width:140px'>🤝 <b>Peer Support</b><br><small>You're not alone</small></div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown("### 💬 Chat Support")
+        st.write("Talk to our AI chatbot anytime you feel stressed or overwhelmed.")
+        st.page_link("pages/1_Chat_Support.py", label="Open Chat →")
 
     with col2:
-        st.markdown("<div style='padding-top:3rem'>", unsafe_allow_html=True)
-        tab_login, tab_register = st.tabs(["🔑 Login", "📝 Register"])
+        st.markdown("### 📊 Mood Tracker")
+        st.write("Log your daily mood and visualize emotional trends over time.")
+        st.page_link("pages/2_Mood_Tracker.py", label="Track Mood →")
 
-        # ── LOGIN ─────────────────────────────────────────────────
-        with tab_login:
-            with st.form("login_form"):
-                st.subheader("Welcome back 👋")
-                username = st.text_input("Username")
-                password = st.text_input("Password", type="password")
-                submitted = st.form_submit_button("Login", use_container_width=True)
+    with col3:
+        st.markdown("### 🔥 Burnout Check")
+        st.write("Take a quick assessment to see your burnout risk level.")
+        st.page_link("pages/3_Burnout_Check.py", label="Check Now →")
 
-            if submitted:
-                if not username or not password:
-                    st.error("Please fill in all fields.")
-                else:
-                    result = login_user(username, password)
-                    if result["success"]:
-                        st.success(f"Welcome back, {st.session_state['full_name'] or username}! 🎉")
-                        st.rerun()
-                    else:
-                        st.error(result["error"])
+    st.divider()
+    col4, col5 = st.columns(2)
 
-        # ── REGISTER ──────────────────────────────────────────────
-        with tab_register:
-            with st.form("register_form"):
-                st.subheader("Join MindCampus 🌱")
-                full_name = st.text_input("Full Name")
-                reg_username = st.text_input("Username")
-                email    = st.text_input("Email")
-                college  = st.text_input("College / University")
-                year     = st.selectbox("Year of Study", ["1st Year", "2nd Year", "3rd Year", "4th Year", "Postgraduate"])
-                reg_pass = st.text_input("Password", type="password")
-                reg_pass2= st.text_input("Confirm Password", type="password")
-                reg_submitted = st.form_submit_button("Create Account", use_container_width=True)
+    with col4:
+        st.markdown("### 🤝 Peer Support")
+        st.write("Connect with a trained peer counselor who understands you.")
+        st.page_link("pages/4_Peer_Support.py", label="Find a Peer →")
 
-            if reg_submitted:
-                if not all([full_name, reg_username, email, college, reg_pass]):
-                    st.error("Please fill in all required fields.")
-                elif reg_pass != reg_pass2:
-                    st.error("Passwords do not match.")
-                elif len(reg_pass) < 6:
-                    st.error("Password must be at least 6 characters.")
-                else:
-                    result = register_user(
-                        username  = reg_username,
-                        email     = email,
-                        password  = reg_pass,
-                        full_name = full_name,
-                        college   = college,
-                        year      = year,
-                    )
-                    if result["success"]:
-                        st.success("Account created! Please login. ✅")
-                    else:
-                        st.error(result["error"])
+    with col5:
+        st.markdown("### 📋 Resources")
+        st.write("Campus helplines, national hotlines, and self-help guides.")
+        st.page_link("pages/5_Resources.py", label="View Resources →")
 
-        st.markdown("</div>", unsafe_allow_html=True)
-
-# ══════════════════════════════════════════════════════════════════════════════
-# LOGGED IN → Show Dashboard
-# ══════════════════════════════════════════════════════════════════════════════
+# ── LOGIN / SIGNUP FORM ──────────────────────────────────────
 else:
-    name = st.session_state.get("full_name") or st.session_state.get("username")
-    st.title(f"Hello, {name} 👋")
-    st.caption("How are you feeling today? Navigate using the sidebar.")
+    st.title("🧠 MindCampus")
+    st.subheader("Mental Health & Stress Management for College Students")
+    st.write("A safe space to talk, track, and take control of your wellbeing.")
+    st.divider()
 
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("💬 Chat Sessions", "—")
-    col2.metric("📊 Mood Logs", "—")
-    col3.metric("🔥 Burnout Risk", "—")
-    col4.metric("🤝 Peer Matches", "—")
+    tab1, tab2 = st.tabs(["🔐 Login", "📝 Sign Up"])
 
-    st.markdown("---")
-    st.info("👈 Use the **sidebar** to navigate to Chat Support, Mood Tracker, Burnout Check, Peer Support, or Resources.")
+    # LOGIN TAB
+    with tab1:
+        st.subheader("Welcome back!")
+        username = st.text_input("Username", placeholder="rahul_sharma", key="login_username")
+        password = st.text_input("Password", type="password", key="login_pass")
 
-    st.markdown("""
-    ### 🗺️ Quick Guide
-    | Page | What it does |
-    |---|---|
-    | 💬 Chat Support | Talk to your AI mental health companion anytime |
-    | 📊 Mood Tracker | Log your daily mood and view trends over time |
-    | 🔥 Burnout Check | Answer a few questions and get your burnout risk score |
-    | 🤝 Peer Support | Connect with fellow students who understand |
-    | 📚 Resources | Find campus counseling contacts and helplines |
-    """)
+        if st.button("Login", use_container_width=True, type="primary"):
+            if not username or not password:
+                st.error("Please fill in all fields.")
+            else:
+                result = login_user(username, password)
+                if result["success"]:
+                    st.session_state["logged_in"] = True
+                    st.session_state["user"] = result["user"]
+                    st.session_state["full_name"] = result["user"]["name"]
+                    st.success("✅ Logged in successfully!")
+                    st.rerun()
+                else:
+                    st.error(result["error"])
+
+    # SIGNUP TAB
+    with tab2:
+        st.subheader("Create your account")
+
+        col_a, col_b = st.columns(2)
+        with col_a:
+            name = st.text_input("Full Name", placeholder="Rahul Sharma")
+            email_s = st.text_input("Email", placeholder="you@college.edu", key="signup_email")
+            password_s = st.text_input("Password", type="password", key="signup_pass")
+        with col_b:
+            username_s = st.text_input("Username", placeholder="rahul_sharma", key="signup_username")
+            college = st.text_input("College Name", placeholder="MIT, COEP, VIT...")
+            year = st.selectbox("Year of Study", [1, 2, 3, 4, 5])
+
+        if st.button("Create Account", use_container_width=True, type="primary"):
+            if not all([username_s, name, email_s, password_s, college]):
+                st.error("Please fill in all fields.")
+            elif not validate_email(email_s):
+                st.error("Please enter a valid email address.")
+            else:
+                valid, msg = validate_password(password_s)
+                if not valid:
+                    st.error(msg)
+                else:
+                    result = register_user(username_s, email_s, password_s, name, college, str(year))
+                    if result["success"]:
+                        st.success("✅ Account created! Please log in.")
+                    else:
+                        st.error(result["error"])
+
+# ── FOOTER ───────────────────────────────────────────────────
+st.divider()
+st.caption("🧠 MindCampus • Built with ❤️ for students, by students • Hackathon 2026")
