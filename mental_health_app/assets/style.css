@@ -1,0 +1,317 @@
+/* ═══════════════════════════════════════════
+   MindCampus — CSS
+   Theme: Soft Organic / Calm & Trustworthy
+   Fonts: DM Sans + Lora
+═══════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+/* ── CSS VARIABLES ──────────────────────── */
+:root {
+    --primary:        #5b6af0;
+    --primary-light:  #eef0ff;
+    --primary-dark:   #3d4bcc;
+    --accent:         #f7a35c;
+    --success:        #52c27e;
+    --danger:         #f06b6b;
+    --warning:        #f7c948;
+
+    --bg:             #f6f7fb;
+    --surface:        #ffffff;
+    --surface-2:      #f0f2ff;
+    --border:         #e4e6f0;
+
+    --text-primary:   #1a1d3b;
+    --text-secondary: #6b7099;
+    --text-muted:     #a0a5c0;
+
+    --radius-sm:      8px;
+    --radius-md:      14px;
+    --radius-lg:      22px;
+    --radius-xl:      32px;
+
+    --shadow-sm:      0 2px 8px rgba(91,106,240,0.08);
+    --shadow-md:      0 6px 24px rgba(91,106,240,0.13);
+    --shadow-lg:      0 16px 48px rgba(91,106,240,0.18);
+
+    --font-body:      'DM Sans', sans-serif;
+    --font-display:   'Lora', serif;
+}
+
+/* ── GLOBAL ─────────────────────────────── */
+html, body, .stApp {
+    font-family: var(--font-body);
+    background-color: var(--bg);
+    color: var(--text-primary);
+}
+
+/* ── HIDE STREAMLIT DEFAULTS ────────────── */
+#MainMenu, footer, header { visibility: hidden; }
+.stDeployButton { display: none; }
+
+/* ── MAIN CONTAINER ─────────────────────── */
+.block-container {
+    padding: 2.5rem 3rem 4rem 3rem !important;
+    max-width: 900px;
+}
+
+/* ── HEADINGS ───────────────────────────── */
+h1 {
+    font-family: var(--font-display);
+    font-size: 2.4rem !important;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+}
+
+h2 {
+    font-family: var(--font-display);
+    font-size: 1.6rem !important;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--primary);
+}
+
+h3 {
+    font-family: var(--font-body);
+    font-size: 1.1rem !important;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* ── SIDEBAR ────────────────────────────── */
+[data-testid="stSidebar"] {
+    background: linear-gradient(160deg, #1a1d3b 0%, #2d3170 100%);
+    border-right: none;
+}
+
+[data-testid="stSidebar"] * {
+    color: #e8eaff !important;
+}
+
+[data-testid="stSidebar"] .stButton > button {
+    background: rgba(255,255,255,0.1);
+    color: white !important;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: var(--radius-md);
+    transition: all 0.2s ease;
+}
+
+[data-testid="stSidebar"] .stButton > button:hover {
+    background: rgba(255,255,255,0.2);
+    transform: translateX(4px);
+}
+
+/* ── BUTTONS ────────────────────────────── */
+.stButton > button {
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.95rem;
+    border-radius: var(--radius-md);
+    padding: 0.55rem 1.4rem;
+    transition: all 0.25s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    box-shadow: var(--shadow-sm);
+}
+
+.stButton > button[kind="primary"]:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.stButton > button[kind="secondary"] {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+}
+
+.stButton > button[kind="secondary"]:hover {
+    background: var(--primary);
+    color: white;
+}
+
+/* ── INPUTS ─────────────────────────────── */
+.stTextInput > div > input,
+.stTextArea > div > textarea,
+.stSelectbox > div > div {
+    font-family: var(--font-body);
+    border-radius: var(--radius-md) !important;
+    border: 1.5px solid var(--border) !important;
+    background: var(--surface) !important;
+    color: var(--text-primary) !important;
+    padding: 0.6rem 1rem !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stTextInput > div > input:focus,
+.stTextArea > div > textarea:focus {
+    border-color: var(--primary) !important;
+    box-shadow: 0 0 0 3px rgba(91,106,240,0.15) !important;
+    outline: none !important;
+}
+
+/* ── TABS ───────────────────────────────── */
+.stTabs [data-baseweb="tab-list"] {
+    background: var(--surface-2);
+    border-radius: var(--radius-lg);
+    padding: 4px;
+    gap: 4px;
+    border: none;
+}
+
+.stTabs [data-baseweb="tab"] {
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-weight: 500;
+    color: var(--text-secondary);
+    padding: 0.5rem 1.5rem;
+    border: none;
+    background: transparent;
+    transition: all 0.2s ease;
+}
+
+.stTabs [aria-selected="true"] {
+    background: var(--surface) !important;
+    color: var(--primary) !important;
+    box-shadow: var(--shadow-sm);
+    font-weight: 600;
+}
+
+/* ── METRICS ────────────────────────────── */
+[data-testid="stMetric"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.2rem;
+    box-shadow: var(--shadow-sm);
+}
+
+[data-testid="stMetricLabel"] {
+    font-size: 0.8rem !important;
+    color: var(--text-secondary) !important;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+[data-testid="stMetricValue"] {
+    font-family: var(--font-display);
+    font-size: 2rem !important;
+    color: var(--text-primary) !important;
+}
+
+/* ── ALERTS ─────────────────────────────── */
+.stSuccess {
+    background: rgba(82,194,126,0.12) !important;
+    border-left: 4px solid var(--success) !important;
+    border-radius: var(--radius-md) !important;
+    color: #1a5c36 !important;
+}
+
+.stError {
+    background: rgba(240,107,107,0.12) !important;
+    border-left: 4px solid var(--danger) !important;
+    border-radius: var(--radius-md) !important;
+    color: #7a1f1f !important;
+}
+
+.stWarning {
+    background: rgba(247,201,72,0.12) !important;
+    border-left: 4px solid var(--warning) !important;
+    border-radius: var(--radius-md) !important;
+}
+
+.stInfo {
+    background: var(--primary-light) !important;
+    border-left: 4px solid var(--primary) !important;
+    border-radius: var(--radius-md) !important;
+    color: var(--primary-dark) !important;
+}
+
+/* ── CHAT BUBBLES ───────────────────────── */
+.user-bubble {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 12px 18px;
+    border-radius: 20px 20px 4px 20px;
+    margin: 8px 0 8px auto;
+    max-width: 75%;
+    width: fit-content;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    box-shadow: var(--shadow-sm);
+}
+
+.bot-bubble {
+    background: var(--surface);
+    color: var(--text-primary);
+    padding: 12px 18px;
+    border-radius: 20px 20px 20px 4px;
+    border: 1px solid var(--border);
+    margin: 8px auto 8px 0;
+    max-width: 75%;
+    width: fit-content;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    box-shadow: var(--shadow-sm);
+}
+
+/* ── MOOD EMOJI BUTTONS ─────────────────── */
+.mood-btn {
+    font-size: 2.2rem;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: inline-block;
+}
+
+.mood-btn:hover {
+    transform: scale(1.4) rotate(-5deg);
+}
+
+/* ── CARDS ──────────────────────────────── */
+.mind-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.mind-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+/* ── DIVIDER ────────────────────────────── */
+hr {
+    border: none;
+    border-top: 1.5px solid var(--border);
+    margin: 1.5rem 0;
+}
+
+/* ── SCROLLBAR ──────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb {
+    background: var(--primary-light);
+    border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+/* ── FOOTER ─────────────────────────────── */
+.mind-footer {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    padding: 1rem 0;
+    margin-top: 3rem;
+    border-top: 1px solid var(--border);
+}
